@@ -118,9 +118,9 @@ function Explorer() {
         {item.stack}
         <div className="links">
           {item.repo && (
-            <a href={github + "/" + item.repo}>Source on GitHub ↗</a>
+            <a href={github + "/" + item.repo}>Source on GitHub</a>
           )}
-          {item.demo && <a href={item.demo}>Open demo ↗</a>}
+          {item.demo && <a href={item.demo}>Open demo</a>}
         </div>
       </dialog>
     </section>
@@ -161,11 +161,11 @@ function Layers() {
             />
             <text
               x="180"
-              y="91"
+              y={i === 2 ? 91 : 115}
               textAnchor="middle"
               fill={i === 2 ? "white" : "#101a56"}
             >
-              {name}
+              {open || i === 2 ? name : ""}
             </text>
           </g>
         ))}
@@ -208,7 +208,7 @@ export default function App() {
               <a className="primary" href="#work">
                 Explore work <ArrowDown size={18} />
               </a>
-              <a href={github}>GitHub ↗</a>
+              <a href={github}>GitHub</a>
             </div>
           </div>
           <Layers />
@@ -248,10 +248,10 @@ export default function App() {
             className="primary"
             href="https://www.linkedin.com/in/atharva-ingale2005/"
           >
-            LinkedIn ↗
+            LinkedIn
           </a>
-          <a href="https://x.com/_atharva_ingale">X ↗</a>
-          <a href="https://youtube.com/@OneBadClue">YouTube ↗</a>
+          <a href="https://x.com/_atharva_ingale">X</a>
+          <a href="https://youtube.com/@OneBadClue">YouTube</a>
         </div>
       </footer>
     </>
