@@ -1,322 +1,259 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { Github, Linkedin, Code2, Download, ArrowDown, MapPin, Mail, Radar } from "lucide-react";
-import Starfield from "./components/Starfield";
-import Terminal from "./components/Terminal";
-import Orb from "./components/Orb";
-import Nav from "./components/Nav";
-import Contact from "./components/Contact";
+import React, { useRef, useState } from "react";
 import {
-  PROFILE,
-  SKILLS,
-  PROJECTS,
-  EXPERIENCE,
-  EDUCATION,
-  PUBLICATIONS,
-  ACHIEVEMENTS,
-} from "./data";
+  ArrowUpRight,
+  ArrowDown,
+  Search,
+  Network,
+  Fingerprint,
+  Leaf,
+  BookOpen,
+  X,
+} from "lucide-react";
+import { github, projects } from "./data";
+import Activity from "./Activity";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.2, 0.6, 0.2, 1] } },
-};
+const icons = [Network, Fingerprint, Leaf, BookOpen];
+const skills = [
+  ["Interface", "React, Next.js, TypeScript, Tailwind CSS"],
+  ["Backend", "Node.js, Express, REST APIs, Firestore, MySQL, Supabase"],
+  ["Cloud", "AWS EC2, Docker, Vercel, GitHub"],
+  ["Data & ML", "Python, SQL, Pandas, Scikit-learn, SHAP"],
+];
 
-const Section = ({ id, label, title, sub, children, testid }) => (
-  <section id={id} className="section" data-testid={testid || `section-${id}`}>
-    <div className="container-wide">
-      <motion.div
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.15 }}
-        variants={fadeUp}
-      >
-        <div className="section-label">{label}</div>
-        <h2 className="section-title">{title}</h2>
-        {sub && <p className="section-sub">{sub}</p>}
-      </motion.div>
-      <motion.div
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.1 }}
-        variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.1 } } }}
-      >
-        {children}
-      </motion.div>
-    </div>
-  </section>
-);
-
-function App() {
+function Explorer() {
+  const [query, search] = useState("");
+  const [area, filter] = useState("All");
+  const [item, select] = useState(projects[0]);
+  const dialog = useRef(null);
+  const matches = projects.filter(
+    (p) =>
+      (area === "All" || area === p.area) &&
+      [p.title, p.intro, p.stack, p.area, p.architecture, p.work]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
   return (
-    <div className="shell grain scanlines" data-testid="app-shell">
-      <Starfield />
-      <Nav />
-
-      {/* HERO */}
-      <header id="hero" className="section" style={{ paddingTop: 40 }} data-testid="section-hero">
-        <div className="container-wide hero">
-          <div className="hero-content">
-            <motion.div
-              className="hero-tag"
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-              data-testid="hero-status-tag"
+    <section id="work">
+      <div className="row">
+        <h2>Selected work</h2>
+        <label>
+          <Search size={18} />
+          <input
+            type="search"
+            placeholder="Search projects or tools"
+            aria-label="Search projects or tools"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="filters">
+        {["All", ...new Set(projects.map((p) => p.area))].map((a) => (
+          <button key={a} aria-pressed={area === a} onClick={() => filter(a)}>
+            {a}
+          </button>
+        ))}
+        <small role="status">
+          {matches.length} of {projects.length}
+        </small>
+      </div>
+      <div className="grid">
+        {matches.map((p) => {
+          const i = projects.indexOf(p),
+            Icon = icons[i];
+          return (
+            <button
+              key={p.title}
+              className={"card c" + i}
+              aria-haspopup="dialog"
+              onClick={() => {
+                select(p);
+                dialog.current.showModal();
+              }}
             >
-              <span className="dot" /> UPLINK ESTABLISHED · SIGNAL 100%
-            </motion.div>
-
-            <Terminal />
-
-            <motion.h1
-              className="hero-title glitch"
-              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.9 }}
-              data-testid="hero-name"
-            >
-              ATHARVA<br />
-              <span className="accent">INGALE.</span>
-            </motion.h1>
-
-            <motion.div
-              className="hero-role"
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}
-              data-testid="hero-role"
-            >
-              FULL-STACK DEV<span className="split">◇</span>CLOUD SECURITY
-            </motion.div>
-
-            <motion.div
-              className="hero-meta"
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}
-            >
-              <span><MapPin size={14} /> {PROFILE.location} · {PROFILE.coordinates}</span>
-              <span><Radar size={14} /> Available for Internships</span>
-              <span><Mail size={14} /> {PROFILE.email}</span>
-            </motion.div>
-
-            <motion.div
-              className="hero-cta"
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15 }}
-            >
-              <a href={PROFILE.resumeUrl} target="_blank" rel="noreferrer" className="btn solid" data-testid="hero-resume-btn">
-                <Download size={14} /> Download Resume
-              </a>
-              <button
-                className="btn"
-                onClick={() => document.getElementById("projects").scrollIntoView({ behavior: "smooth" })}
-                data-testid="hero-projects-btn"
-              >
-                <ArrowDown size={14} /> View Projects
-              </button>
-              <a href={PROFILE.socials.github} target="_blank" rel="noreferrer" className="btn magenta" data-testid="hero-github-btn">
-                <Github size={14} /> GitHub
-              </a>
-            </motion.div>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.4, duration: 1 }}
+              <span className="row">
+                <Icon size={35} />
+                <ArrowUpRight />
+              </span>
+              <small>{p.area}</small>
+              <strong>{p.title}</strong>
+              <span>{p.intro}</span>
+              <b>{p.stack.split(" · ").slice(0, 3).join("  /  ")}</b>
+            </button>
+          );
+        })}
+      </div>
+      {!matches.length && (
+        <p>
+          No matching projects.{" "}
+          <button
+            onClick={() => {
+              filter("All");
+              search("");
+            }}
           >
-            <Orb />
-          </motion.div>
+            Reset search and filters
+          </button>
+        </p>
+      )}
+      <dialog ref={dialog} aria-labelledby="study">
+        <div className="row">
+          <small>Case study</small>
+          <button
+            aria-label="Close case study"
+            onClick={() => dialog.current.close()}
+          >
+            <X />
+          </button>
         </div>
-      </header>
-
-      {/* ABOUT */}
-      <Section
-        id="about"
-        label="// 01_SYS.ABOUT"
-        title="ORIGIN LOG"
-        sub="Who's behind the console — a third-year CSE student obsessed with shipping."
-      >
-        <div className="about-grid">
-          <p className="about-copy" data-testid="about-copy">
-            <span className="drop">A</span>
-            {PROFILE.summary}
-            <br /><br />
-            Currently based out of AISSMS IIT, Pune — building deployable systems, hardening
-            them with role-based access control, and pushing containerized workloads to AWS
-            when the mood strikes. Fluent in the language of trees, graphs, and 24-hour
-            hackathon nights.
-          </p>
-
-          <div>
-            <div className="stat-block" data-testid="about-stats">
-              <div className="stat"><div className="k">150+</div><div className="v">DSA Solved</div></div>
-              <div className="stat"><div className="k">2</div><div className="v">Full-Stack Ships</div></div>
-              <div className="stat"><div className="k">7.88</div><div className="v">CGPA</div></div>
-              <div className="stat"><div className="k">Top 100</div><div className="v">Reckon 6.0 / 1000+</div></div>
-            </div>
-            <div style={{ marginTop: 22 }}>
-              <div className="hud-line"><span>◇ ROLE</span><span>{PROFILE.role}</span></div>
-              <div className="hud-line"><span>◇ FOCUS</span><span>{PROFILE.subrole}</span></div>
-              <div className="hud-line"><span>◇ ORIGIN</span><span>{PROFILE.location}</span></div>
-              <div className="hud-line"><span>◇ CERT</span><span>Google Cybersecurity</span></div>
-            </div>
-          </div>
+        <h2 id="study">{item.title}</h2>
+        <h3>Problem</h3>
+        {item.problem}
+        <h3>Architecture</h3>
+        {item.architecture}
+        <h3>My contribution</h3>
+        {item.work}
+        <h3>Tools</h3>
+        {item.stack}
+        <div className="links">
+          {item.repo && (
+            <a href={github + "/" + item.repo}>Source on GitHub</a>
+          )}
+          {item.demo && <a href={item.demo}>Open demo</a>}
         </div>
-      </Section>
-
-      {/* SKILLS */}
-      <Section
-        id="skills"
-        label="// 02_SKILL_MATRIX"
-        title="ARSENAL"
-        sub="Categorized loadout — languages, frameworks, and cloud primitives currently equipped."
-      >
-        <div className="skills-grid" data-testid="skills-grid">
-          {SKILLS.map((s, idx) => (
-            <div className="skill-card" key={s.id} data-testid={`skill-card-${s.id}`}>
-              <div className="id">SEC_0{idx + 1}</div>
-              <div className="h">{s.label}</div>
-              <div className="chips">
-                {s.items.map((it) => (
-                  <span className="chip" key={it}>{it}</span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* PROJECTS */}
-      <Section
-        id="projects"
-        label="// 03_MISSION_LOG"
-        title="DEPLOYED SYSTEMS"
-        sub="Selected builds — full-stack apps operational in the wild."
-      >
-        <div className="projects-grid" data-testid="projects-grid">
-          {PROJECTS.map((p) => (
-            <article className="project-card" key={p.id} data-testid={`project-card-${p.id}`}>
-              <div className="project-top">
-                <div className="project-code">{p.codename} · {p.date}</div>
-                <div className="project-status"><span className="dot" /> {p.status}</div>
-              </div>
-              <h3 className="project-name">{p.name}</h3>
-              <div className="project-tag">{p.tagline}</div>
-              <ul className="project-list">
-                {p.highlights.map((h, i) => <li key={i}>{h}</li>)}
-              </ul>
-              <div className="project-tech">
-                {p.tech.map((t) => <span className="chip" key={t}>{t}</span>)}
-              </div>
-              <div className="project-actions">
-                {p.liveUrl && (
-                  <a href={p.liveUrl} target="_blank" rel="noreferrer" className="btn solid" data-testid={`project-live-${p.id}`}>
-                    ↗ Live Deploy
-                  </a>
-                )}
-                {p.repoUrl && (
-                  <a href={p.repoUrl} target="_blank" rel="noreferrer" className="btn" data-testid={`project-repo-${p.id}`}>
-                    <Github size={14} /> Repository
-                  </a>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-      </Section>
-
-      {/* EXPERIENCE */}
-      <Section
-        id="experience"
-        label="// 04_OPS_HISTORY"
-        title="FIELD OPERATIONS"
-        sub="High-intensity engagements & leadership deployments."
-      >
-        <div className="timeline" data-testid="experience-timeline">
-          {EXPERIENCE.map((e) => (
-            <div className="timeline-item" key={e.id} data-testid={`experience-item-${e.id}`}>
-              <div className="tl-date">{e.date}</div>
-              <div className="tl-role">{e.role}</div>
-              <div className="tl-org">{e.org}</div>
-              <ul className="tl-list">
-                {e.highlights.map((h, i) => <li key={i}>{h}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* EDUCATION + PUBLICATIONS */}
-      <Section
-        id="education"
-        label="// 05_KNOWLEDGE_CORE"
-        title="EDUCATION · PUBLICATIONS"
-        sub="Academic uplink and research signal."
-      >
-        <div className="hud-grid">
-          <div className="hud-card" data-testid="education-card">
-            <div className="cap">◇ DEGREE_MODULE</div>
-            <h4>{EDUCATION.degree}</h4>
-            <div className="meta">{EDUCATION.institution} · {EDUCATION.window}</div>
-            <div className="hud-line"><span>CGPA</span><span>{EDUCATION.cgpa}</span></div>
-            <div className="hud-line"><span>COURSEWORK</span><span>{EDUCATION.coursework.join(" · ")}</span></div>
-            <div className="hud-line"><span>STATUS</span><span style={{ color: "var(--green)" }}>IN-ORBIT</span></div>
-          </div>
-
-          <div className="hud-card" data-testid="publications-card">
-            <div className="cap">◇ SIGNAL_ARCHIVE</div>
-            <h4>Publications</h4>
-            <div className="meta">Peer-reviewed transmissions.</div>
-            {PUBLICATIONS.map((p, i) => (
-              <div className="pub" key={i} data-testid={`publication-${i}`}>
-                <div className="t">"{p.title}"</div>
-                <div className="v">{p.venue} · {p.date}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Section>
-
-      {/* ACHIEVEMENTS */}
-      <Section
-        id="achievements"
-        label="// 06_COMMENDATIONS"
-        title="ACHIEVEMENTS"
-        sub="Recognitions accumulated across the mission timeline."
-      >
-        <div className="achievements" data-testid="achievements-grid">
-          {ACHIEVEMENTS.map((a, i) => (
-            <div className="ach-card" key={i} data-testid={`achievement-${i}`}>
-              <div className="icon">◈</div>
-              <div>
-                <h5>{a.title}</h5>
-                <p>{a.detail}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* CONTACT */}
-      <Contact />
-
-      {/* FOOTER */}
-      <footer className="footer" data-testid="site-footer">
-        <div className="container-wide footer-inner">
-          <div>
-            <div style={{ color: "var(--cyan)", fontSize: 12, letterSpacing: "0.28em" }}>
-              {"// END_OF_TRANSMISSION"}
-            </div>
-            <div style={{ marginTop: 6 }}>
-              © {new Date().getFullYear()} ATHARVA INGALE · Compiled with React, Firebase & caffeine.
-            </div>
-          </div>
-          <div className="social">
-            <a href={PROFILE.socials.github} target="_blank" rel="noreferrer" data-testid="footer-github"><Github size={16} /></a>
-            <a href={PROFILE.socials.linkedin} target="_blank" rel="noreferrer" data-testid="footer-linkedin"><Linkedin size={16} /></a>
-            <a href={PROFILE.socials.leetcode} target="_blank" rel="noreferrer" data-testid="footer-leetcode"><Code2 size={16} /></a>
-            <a
-              href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(PROFILE.email)}`}
-              target="_blank"
-              rel="noreferrer"
-              data-testid="footer-email"
-            ><Mail size={16} /></a>
-          </div>
-        </div>
-      </footer>
-    </div>
+      </dialog>
+    </section>
   );
 }
 
-export default App;
+function Layers() {
+  const [open, toggle] = useState(false);
+  return (
+    <button
+      className="layers"
+      aria-pressed={open}
+      aria-label="Separate stack layers"
+      onClick={() => toggle(!open)}
+    >
+      <svg viewBox="0 -5 360 340" aria-hidden="true">
+        {["DATA", "API", "UI"].map((name, i) => (
+          <g
+            key={name}
+            style={{
+              transform:
+                "translateY(" +
+                (125 - i * 46 + (open ? (1 - i) * 36 : 0)) +
+                "px)",
+            }}
+          >
+            <path
+              d="M40 81v16l140 70 140-70V81"
+              fill="#101a56"
+              stroke="#121941"
+              strokeWidth="2"
+            />
+            <path
+              d="M40 81l140-70 140 70-140 70Z"
+              fill={["#94abff", "#fff", "#3155ff"][i]}
+              stroke="#121941"
+              strokeWidth="2"
+            />
+            <text
+              x="180"
+              y={i === 2 ? 91 : 115}
+              textAnchor="middle"
+              fill={i === 2 ? "white" : "#101a56"}
+            >
+              {open || i === 2 ? name : ""}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <small>{open ? "− Collapse" : "+ Explore"} stack</small>
+    </button>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <a className="skip" href="#work">
+        Skip to projects
+      </a>
+      <header className="row">
+        <a className="brand" href="#intro">
+          AI<span>.</span>
+        </a>
+        <nav>
+          <a href="#work">Work</a>
+          <a href="#about">Résumé</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </header>
+      <main>
+        <section id="intro">
+          <div>
+            <small>Pune, India · B.Tech CSE ’27</small>
+            <h1>
+              Atharva
+              <br />
+              <em>Ingale.</em>
+            </h1>
+            <p>
+              I’m a full-stack developer. I build web apps and the APIs behind
+              them, and use machine learning to explore security data.
+            </p>
+            <div className="links">
+              <a className="primary" href="#work">
+                Explore work <ArrowDown size={18} />
+              </a>
+              <a href={github}>GitHub</a>
+            </div>
+          </div>
+          <Layers />
+        </section>
+        <Explorer />
+        <section id="about">
+          <h2>Résumé</h2>
+          <div className="bio">
+            <div>
+              <h3>Education</h3>B.Tech in Computer Science Engineering
+              <br />
+              AISSMS Institute of Information Technology, Pune
+              <br />
+              2023–2027 · Expected graduation in 2027
+              <h3>Project experience</h3>I led a three-person team at Reckon
+              6.0, built a student collaboration platform and trained a model to
+              flag unusual login behavior.{" "}
+              <a href="#work">Read the case studies</a>.
+            </div>
+            <div>
+              {skills.map(([label, list]) => (
+                <div key={label}>
+                  <h3>{label}</h3>
+                  {list}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        <Activity />
+      </main>
+      <footer id="contact">
+        <h2>Get in touch</h2>I'm looking for software engineering internships
+        and graduate roles in Pune or remote across India.
+        <div className="links">
+          <a
+            className="primary"
+            href="https://www.linkedin.com/in/atharva-ingale2005/"
+          >
+            LinkedIn
+          </a>
+          <a href="https://x.com/_atharva_ingale">X</a>
+          <a href="https://youtube.com/@OneBadClue">YouTube</a>
+        </div>
+      </footer>
+    </>
+  );
+}
