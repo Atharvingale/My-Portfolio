@@ -1,6 +1,7 @@
 import React from "react";
-import { motion } from "framer-motion";
-import { Github, Linkedin, Code2, Download, ArrowDown, MapPin, Mail, Radar } from "lucide-react";
+import Activity from "./components/Activity";
+import { motion, useReducedMotion } from "framer-motion";
+import { Github, Linkedin, Code2, FileText, ArrowDown, MapPin, GraduationCap, Radar } from "lucide-react";
 import Starfield from "./components/Starfield";
 import Terminal from "./components/Terminal";
 import Orb from "./components/Orb";
@@ -22,7 +23,7 @@ const fadeUp = {
 };
 
 const Section = ({ id, label, title, sub, children, testid }) => (
-  <section id={id} className="section" data-testid={testid || `section-${id}`}>
+  <section tabIndex={-1} id={id} className="section" data-testid={testid || `section-${id}`}>
     <div className="container-wide">
       <motion.div
         initial="hidden"
@@ -47,13 +48,15 @@ const Section = ({ id, label, title, sub, children, testid }) => (
 );
 
 function App() {
+  const reduced = useReducedMotion();
   return (
     <div className="shell grain scanlines" data-testid="app-shell">
-      <Starfield />
+      {!reduced && <Starfield />}
+      <a className="skip" href="#about">Skip to profile</a>
       <Nav />
 
       {/* HERO */}
-      <header id="hero" className="section" style={{ paddingTop: 40 }} data-testid="section-hero">
+      <header tabIndex={-1} id="hero" className="section" style={{ paddingTop: 40 }} data-testid="section-hero">
         <div className="container-wide hero">
           <div className="hero-content">
             <motion.div
@@ -89,7 +92,7 @@ function App() {
             >
               <span><MapPin size={14} /> {PROFILE.location} · {PROFILE.coordinates}</span>
               <span><Radar size={14} /> Available for Internships</span>
-              <span><Mail size={14} /> {PROFILE.email}</span>
+              <span><GraduationCap size={16} /> CSE · CLASS OF 2027</span>
             </motion.div>
 
             <motion.div
@@ -97,11 +100,11 @@ function App() {
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15 }}
             >
               <a href={PROFILE.resumeUrl} target="_blank" rel="noreferrer" className="btn solid" data-testid="hero-resume-btn">
-                <Download size={14} /> Download Resume
+                <FileText size={14} /> View Resume
               </a>
               <button
                 className="btn"
-                onClick={() => document.getElementById("projects").scrollIntoView({ behavior: "smooth" })}
+                onClick={() => document.getElementById("projects").scrollIntoView({ behavior: "auto" })}
                 data-testid="hero-projects-btn"
               >
                 <ArrowDown size={14} /> View Projects
@@ -125,24 +128,22 @@ function App() {
         id="about"
         label="// 01_SYS.ABOUT"
         title="ORIGIN LOG"
-        sub="Who's behind the console — a third-year CSE student obsessed with shipping."
+        sub="Who's behind the console — a CSE student graduating in 2027."
       >
         <div className="about-grid">
           <p className="about-copy" data-testid="about-copy">
-            <span className="drop">A</span>
-            {PROFILE.summary}
+            <span className="drop">{PROFILE.summary[0]}</span>{PROFILE.summary.slice(1)}
             <br /><br />
-            Currently based out of AISSMS IIT, Pune — building deployable systems, hardening
-            them with role-based access control, and pushing containerized workloads to AWS
-            when the mood strikes. Fluent in the language of trees, graphs, and 24-hour
-            hackathon nights.
+            I like working on what happens behind the interface, from matching teammates
+            by skill to explaining why a login looks unusual. At Reckon 6.0, I led
+            a three-person team through a 24-hour build.
           </p>
 
           <div>
             <div className="stat-block" data-testid="about-stats">
               <div className="stat"><div className="k">150+</div><div className="v">DSA Solved</div></div>
-              <div className="stat"><div className="k">2</div><div className="v">Full-Stack Ships</div></div>
-              <div className="stat"><div className="k">7.88</div><div className="v">CGPA</div></div>
+              <div className="stat"><div className="k">2</div><div className="v">Full-stack projects</div></div>
+              <div className="stat"><div className="k">{EDUCATION.cgpa.split(" ")[0]}</div><div className="v">CGPA</div></div>
               <div className="stat"><div className="k">Top 100</div><div className="v">Reckon 6.0 / 1000+</div></div>
             </div>
             <div style={{ marginTop: 22 }}>
@@ -181,8 +182,8 @@ function App() {
       <Section
         id="projects"
         label="// 03_MISSION_LOG"
-        title="DEPLOYED SYSTEMS"
-        sub="Selected builds — full-stack apps operational in the wild."
+        title="PROJECT SYSTEMS"
+        sub="Student collaboration, carbon credits and security analytics."
       >
         <div className="projects-grid" data-testid="projects-grid">
           {PROJECTS.map((p) => (
@@ -214,6 +215,7 @@ function App() {
             </article>
           ))}
         </div>
+        <Activity />
       </Section>
 
       {/* EXPERIENCE */}
@@ -257,7 +259,7 @@ function App() {
           <div className="hud-card" data-testid="publications-card">
             <div className="cap">◇ SIGNAL_ARCHIVE</div>
             <h4>Publications</h4>
-            <div className="meta">Peer-reviewed transmissions.</div>
+            <div className="meta">Research in driver safety.</div>
             {PUBLICATIONS.map((p, i) => (
               <div className="pub" key={i} data-testid={`publication-${i}`}>
                 <div className="t">"{p.title}"</div>
@@ -303,15 +305,10 @@ function App() {
             </div>
           </div>
           <div className="social">
-            <a href={PROFILE.socials.github} target="_blank" rel="noreferrer" data-testid="footer-github"><Github size={16} /></a>
-            <a href={PROFILE.socials.linkedin} target="_blank" rel="noreferrer" data-testid="footer-linkedin"><Linkedin size={16} /></a>
-            <a href={PROFILE.socials.leetcode} target="_blank" rel="noreferrer" data-testid="footer-leetcode"><Code2 size={16} /></a>
-            <a
-              href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(PROFILE.email)}`}
-              target="_blank"
-              rel="noreferrer"
-              data-testid="footer-email"
-            ><Mail size={16} /></a>
+            <a href={PROFILE.socials.github} target="_blank" rel="noreferrer" aria-label="github" data-testid="footer-github"><Github size={16} /></a>
+            <a href={PROFILE.socials.linkedin} target="_blank" rel="noreferrer" aria-label="linkedin" data-testid="footer-linkedin"><Linkedin size={16} /></a>
+            <a href={PROFILE.socials.leetcode} target="_blank" rel="noreferrer" aria-label="leetcode" data-testid="footer-leetcode"><Code2 size={16} /></a>
+            <a href="#contact" aria-label="Contact form"><Radar size={16} /></a>
           </div>
         </div>
       </footer>

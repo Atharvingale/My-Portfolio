@@ -1,19 +1,8 @@
 import React, { useState } from "react";
-import { Send, Mail, MapPin, Phone, Github, Linkedin, Code2 } from "lucide-react";
+import { Send, Youtube, MapPin, AtSign, Github, Linkedin, Code2 } from "lucide-react";
 import { PROFILE } from "../data";
 import { db, firebaseEnabled } from "../firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-
-const gmailComposeUrl = (subject = "", body = "") => {
-  const params = new URLSearchParams({
-    view: "cm",
-    fs: "1",
-    to: PROFILE.email,
-    subject,
-    body,
-  });
-  return `https://mail.google.com/mail/?${params.toString()}`;
-};
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
@@ -49,22 +38,18 @@ const Contact = () => {
         setForm({ name: "", email: "", message: "" });
       } else {
         const body = `${form.message}\n\n— ${form.name} (${form.email})`;
-        const subject = `Portfolio contact from ${form.name}`;
-        window.open(gmailComposeUrl(subject, body), "_blank", "noopener,noreferrer");
-        setStatus({
-          state: "ok",
-          msg: "> Opening Gmail compose window. (Firebase not configured yet)",
-        });
+        await navigator.clipboard.writeText(body);
+        setStatus({ state: "ok", msg: "> Draft copied. Paste it into a LinkedIn message to send." });
       }
-    } catch (err) {
-      setStatus({ state: "err", msg: `> ERROR: ${err.message || "Transmission failed."}` });
+    } catch {
+      setStatus({ state: "err", msg: firebaseEnabled ? "> Transmission failed. Please contact me on LinkedIn." : "> Could not copy. Select your draft and paste it into LinkedIn." });
     } finally {
       setSending(false);
     }
   };
 
   return (
-    <section id="contact" className="section" data-testid="section-contact">
+    <section tabIndex={-1} id="contact" className="section" data-testid="section-contact">
       <div className="container-wide">
         <div className="section-label">{"// 07_TRANSMISSION"}</div>
         <h2 className="section-title">OPEN A CHANNEL</h2>
@@ -76,17 +61,13 @@ const Contact = () => {
           <div className="contact-side">
             <h3>Ready to build something worth deploying?</h3>
             <p>
-              Actively seeking software development or cloud-focused internships. Comfortable
+              Actively seeking software engineering internships and graduate roles. Comfortable
               across React, Node, and container-based deployments. Happy to jump on a call or
               collaborate on your next launch window.
             </p>
             <div className="contact-info">
-              <a href={gmailComposeUrl()} target="_blank" rel="noreferrer" data-testid="contact-email-link">
-                <Mail size={16} /> {PROFILE.email}
-              </a>
-              <a href={`tel:${PROFILE.phone.replace(/\s+/g, "")}`} data-testid="contact-phone-link">
-                <Phone size={16} /> {PROFILE.phone}
-              </a>
+              <a href={PROFILE.socials.x}><AtSign size={16} /> X · @_atharva_ingale</a>
+              <a href={PROFILE.socials.youtube}><Youtube size={16} /> YouTube · FrBeyondOrdinary</a>
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${PROFILE.location} ${PROFILE.coordinates}`)}`}
                 target="_blank"
@@ -138,11 +119,12 @@ const Contact = () => {
                 data-testid="contact-input-message"
               />
             </div>
+            {!firebaseEnabled && <p className="draft-help">Copy your draft, then send it via <a href={PROFILE.socials.linkedin}>LinkedIn</a>.</p>}
             <button type="submit" className="btn solid" disabled={sending} data-testid="contact-submit-btn">
-              {sending ? "TRANSMITTING..." : "TRANSMIT"} <Send size={14} />
+              {sending ? "TRANSMITTING..." : firebaseEnabled ? "TRANSMIT" : "COPY DRAFT"} <Send size={14} />
             </button>
             {status.msg && (
-              <div className={`form-msg ${status.state}`} data-testid="contact-form-msg">
+              <div className={`form-msg ${status.state}`} role="status" data-testid="contact-form-msg">
                 {status.msg}
               </div>
             )}
