@@ -33,11 +33,19 @@ const Nav = () => {
   const go = (id) => {
     setOpen(false);
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) {
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: "start" });
+    }
   };
 
   return (
-    <nav className={`nav ${open ? "open" : ""}`} data-testid="site-nav">
+    <nav aria-label="Primary" onKeyDown={(e) => {
+      if (open && e.key === "Escape") {
+        setOpen(false);
+        e.currentTarget.querySelector(".nav-toggle").focus();
+      }
+    }} className={`nav ${open ? "open" : ""}`} data-testid="site-nav">
       <div className="container-wide nav-inner">
         <button className="nav-brand" onClick={() => go("hero")} data-testid="nav-brand">
           <span className="nav-brand-dot" />
@@ -45,10 +53,13 @@ const Nav = () => {
           <span>AI // {PROFILE.handle.toUpperCase()}</span>
         </button>
 
-        <div className="nav-links" data-testid="nav-links">
+        <button className="nav-toggle" onClick={() => setOpen((v) => !v)} data-testid="nav-toggle" aria-label="Toggle menu" aria-expanded={open} aria-controls="nav-links">
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+        <div id="nav-links" className="nav-links" data-testid="nav-links">
           {links.map((l) => (
             <button
-              key={l.id}
+              key={l.id} aria-current={active === l.id ? "location" : undefined}
               className={`nav-link ${active === l.id ? "active" : ""}`}
               onClick={() => go(l.id)}
               data-testid={`nav-link-${l.id}`}
@@ -57,7 +68,7 @@ const Nav = () => {
             </button>
           ))}
           <a
-            href={PROFILE.resumeUrl}
+            onClick={() => setOpen(false)} href={PROFILE.resumeUrl}
             target="_blank"
             rel="noreferrer"
             className="nav-cta"
@@ -67,9 +78,6 @@ const Nav = () => {
           </a>
         </div>
 
-        <button className="nav-toggle" onClick={() => setOpen((v) => !v)} data-testid="nav-toggle" aria-label="Toggle menu">
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
       </div>
     </nav>
   );

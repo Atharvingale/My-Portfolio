@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { BOOT_LINES } from "../data";
 
 const Terminal = () => {
+  const reduced = useReducedMotion();
   const [displayed, setDisplayed] = useState([]);
   const [currentText, setCurrentText] = useState("");
   const [lineIdx, setLineIdx] = useState(0);
   const [charIdx, setCharIdx] = useState(0);
 
   useEffect(() => {
-    if (lineIdx >= BOOT_LINES.length) return;
+    if (reduced || lineIdx >= BOOT_LINES.length) return;
     const line = BOOT_LINES[lineIdx];
 
     if (charIdx <= line.length) {
@@ -26,18 +28,18 @@ const Terminal = () => {
       setLineIdx((v) => v + 1);
     }, 80);
     return () => clearTimeout(pause);
-  }, [charIdx, lineIdx]);
+  }, [charIdx, lineIdx, reduced]);
 
   return (
-    <div className="terminal" data-testid="hero-terminal" role="status" aria-live="polite">
+    <div className="terminal" data-testid="hero-terminal" aria-hidden="true">
       <div className="terminal-head">
         <div className="dots"><span /><span /><span /></div>
         <div>SYS.BOOT // NODE-ARRAY_07</div>
       </div>
-      {displayed.map((l, i) => (
+      {(reduced ? BOOT_LINES : displayed).map((l, i) => (
         <div key={i} className={`terminal-line ${l.startsWith(">") ? "ready" : ""}`}>{l}</div>
       ))}
-      {lineIdx < BOOT_LINES.length && (
+      {!reduced && lineIdx < BOOT_LINES.length && (
         <div className={`terminal-line ${BOOT_LINES[lineIdx]?.startsWith(">") ? "ready" : ""}`}>
           {currentText}
           <span className="blink">█</span>

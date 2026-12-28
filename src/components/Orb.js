@@ -7,7 +7,7 @@ const Orb = () => {
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    if (!stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const onMove = (e) => {
       const rect = stage.getBoundingClientRect();
@@ -19,7 +19,7 @@ const Orb = () => {
         orbRef.current.style.transform = `translate3d(${dx * 14}px, ${dy * 14}px, 0) rotate(${dx * 6}deg)`;
       }
     };
-    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mousemove", onMove, { passive: true });
     return () => window.removeEventListener("mousemove", onMove);
   }, []);
 
