@@ -1,18 +1,19 @@
 export const github = "https://github.com/Atharvingale";
 export const projects = [
   {
-    title: "Inspira Grid",
+    title: "Nexora",
+    formerName: "Inspira Grid",
+    status: "In development",
     area: "Full stack",
     intro: "Find project teammates by the skills your team needs.",
     problem:
       "Students know what they want to build, but finding classmates with complementary skills takes time.",
     architecture:
       "A Next.js frontend talks to an Express API. Firebase Auth handles sign-in and Firestore stores the data.",
-    work: "I built the skill matching endpoints and sign-in flow, packaged the app with Docker and deployed across EC2 and Vercel.",
+    work: "I built the skill matching endpoints and sign-in flow, packaged the app with Docker and deployed the original version across EC2 and Vercel.",
     stack:
       "Next.js · TypeScript · Node.js · Express · Firebase · Docker · AWS EC2",
     repo: "Inspira-Grid",
-    demo: "https://inspira-grid-frontend.vercel.app/",
   },
   {
     title: "GuardianAI",

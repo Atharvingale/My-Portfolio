@@ -28,7 +28,7 @@ function Explorer() {
   const matches = projects.filter(
     (p) =>
       (area === "All" || area === p.area) &&
-      [p.title, p.intro, p.stack, p.area, p.architecture, p.work]
+      [p.title, p.formerName, p.intro, p.stack, p.area, p.architecture, p.work]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -76,7 +76,7 @@ function Explorer() {
                 <Icon size={35} />
                 <ArrowUpRight />
               </span>
-              <small>{p.area}</small>
+              <small>{p.area}{p.status && ` · ${p.status}`}</small>
               <strong>{p.title}</strong>
               <span>{p.intro}</span>
               <b>{p.stack.split(" · ").slice(0, 3).join("  /  ")}</b>
@@ -108,6 +108,9 @@ function Explorer() {
           </button>
         </div>
         <h2 id="study">{item.title}</h2>
+        {item.formerName && (
+          <p>Formerly {item.formerName}. The renamed app is in development on a private staging site.</p>
+        )}
         <h3>Problem</h3>
         {item.problem}
         <h3>Architecture</h3>
@@ -120,7 +123,6 @@ function Explorer() {
           {item.repo && (
             <a href={github + "/" + item.repo}>Source on GitHub</a>
           )}
-          {item.demo && <a href={item.demo}>Open demo</a>}
         </div>
       </dialog>
     </section>
