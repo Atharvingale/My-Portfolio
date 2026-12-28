@@ -1,7 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { github } from "./data";
 
-const key = "public-pushes-v1";
+// Public events verified against the endpoint below. Never include private events.
+const snapshot = {
+  time: Date.parse("2026-12-28T07:09:40Z"),
+  rows: [
+    {
+      name: "Opened PR · Atharvingale/My-Portfolio",
+      date: "2026-12-28T07:08:10Z",
+    },
+    { name: "Pushed · Atharvingale/MeetNexus", date: "2026-11-27T18:51:26Z" },
+  ],
+};
+const key = "public-activity-v2";
 function cached() {
   try {
     const value = JSON.parse(localStorage.getItem(key));
@@ -34,12 +45,19 @@ export default function Activity() {
         const rows = events
           .filter(
             (e) =>
-              e.type === "PushEvent" &&
+              (e.type === "PushEvent" ||
+                (e.type === "PullRequestEvent" &&
+                  e.payload?.action === "opened")) &&
               e.public &&
               e.actor.login === "Atharvingale",
           )
           .slice(0, 4)
-          .map((e) => ({ name: e.repo.name, date: e.created_at }));
+          .map((e) => ({
+            name:
+              (e.type === "PushEvent" ? "Pushed · " : "Opened PR · ") +
+              e.repo.name,
+            date: e.created_at,
+          }));
         const result = { time: Date.now(), rows };
         set(result);
         try {
@@ -53,28 +71,29 @@ export default function Activity() {
       controller.abort();
     };
   }, [data]);
+  const visible = data || (failed ? snapshot : null);
   return (
     <section>
-      <h2>Public GitHub pushes</h2>
+      <h2>Public GitHub activity</h2>
       <p role="status">
         {failed ? "Feed unavailable. " : ""}
         {data
           ? (failed ? "Cached " : "Checked ") +
             new Date(data.time).toLocaleString()
-          : !failed
-            ? "Checking GitHub…"
-            : ""}
+          : failed
+            ? "Snapshot updated " + new Date(snapshot.time).toLocaleString()
+            : "Checking GitHub…"}
       </p>
-      {data?.rows.map(({ name, date }, i) => (
+      {visible?.rows.map(({ name, date }, i) => (
         <div className="row push" key={i}>
           {name}
           <time dateTime={date}>{new Date(date).toLocaleString()}</time>
         </div>
       ))}
       {data && !data.rows.length && (
-        <p>No pushes in the latest public events.</p>
+        <p>No pushes or new pull requests in the latest public events.</p>
       )}
-      <a href={github}>See profile on GitHub ↗</a>
+      <a href={github}>See profile on GitHub</a>
     </section>
   );
 }
