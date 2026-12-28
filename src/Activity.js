@@ -66,14 +66,10 @@ export default function Activity() {
             : ""}
       </p>
       {data?.rows.map(({ name, date }, i) => (
-        <a
-          className="row push"
-          href={"https://github.com" + "/" + name}
-          key={i}
-        >
-          {name} ↗{" "}
+        <div className="row push" key={i}>
+          {name}
           <time dateTime={date}>{new Date(date).toLocaleString()}</time>
-        </a>
+        </div>
       ))}
       {data && !data.rows.length && (
         <p>No pushes in the latest public events.</p>

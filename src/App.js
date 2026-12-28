@@ -136,7 +136,7 @@ function Layers() {
       aria-label="Separate stack layers"
       onClick={() => toggle(!open)}
     >
-      <svg viewBox="0 0 360 300" aria-hidden="true">
+      <svg viewBox="0 -5 360 340" aria-hidden="true">
         {["DATA", "API", "UI"].map((name, i) => (
           <g
             key={name}
