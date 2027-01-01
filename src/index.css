@@ -1136,3 +1136,39 @@ footer div {
   .space[data-active="2"] .sky {transform:rotate(6deg)}
   .space[data-active="3"] .sky {transform:rotate(-3deg)}
 }
+
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(12px, 1.45vw, 24px);
+  margin-top: 14px;
+}
+.profile-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 30px;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.profile-links svg,
+.profile-links a:hover,
+.profile-links a:focus-visible {
+  color: var(--signal);
+}
+.profile-links a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 540px) {
+  .profile-links { margin-top: 8px; gap: 0 10px; }
+  .profile-links a { font-size: 14px; }
+  .profile-links svg { display: none; }
+}
+@media (max-width: 370px) {
+  .profile-links { gap: 0 6px; }
+  .profile-links a { font-size: 13px; min-width: 24px; }
+}
