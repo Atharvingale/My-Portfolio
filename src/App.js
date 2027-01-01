@@ -5,14 +5,19 @@ import {
   Plus,
   Download,
   ArrowUp,
-  MountainSnow,
+  Network,
+  ScanEye,
+  Leaf,
+  Video,
+  Github,
 } from "lucide-react";
 import Lab from "./components/Lab";
-import Atlas from "./components/Atlas";
+import Orbit from "./components/Orbit";
 import Contact from "./components/Contact";
 import Activity from "./components/Activity";
 import { PROFILE, projects, skills } from "./data";
 
+const glyphs = [Network, ScanEye, Leaf, Video];
 const filters = ["All", "Next.js", "Python", "Supabase"];
 function matches(project, filter) {
   return filter === "All" || project.tools.includes(filter);
@@ -37,10 +42,10 @@ function Work() {
   }, []);
   return (
     <section id="projects" className="wrap block">
-      <div className="kicker">01 / Project index</div>
+      <div className="kicker">01 / Mission archive</div>
       <div className="heading">
-        <h2>Selected work</h2>
-        <span>Open a project and try its logic.</span>
+        <h2>Projects</h2>
+        <span>Select a mission to try an interactive example.</span>
       </div>
       <div
         className="filters"
@@ -80,7 +85,12 @@ function Work() {
           }}
         >
           <summary>
-            <span className="num">0{i + 1}</span>
+            <span className="num">
+              {glyphs.map((Glyph, n) =>
+                i === n ? <Glyph key={n} size={26} /> : null,
+              )}{" "}
+              0{i + 1}
+            </span>
             <span className="name">{p.name}</span>
             <span className="deck">
               {p.line}
@@ -116,7 +126,7 @@ function Work() {
                 ))}
               </ul>
               <div className="continue">
-                <a href="#map">Back to map</a>
+                <a href="#map">Back to orbit</a>
                 <a href={"#" + projects[(i + 1) % projects.length].id}>
                   Next: {projects[(i + 1) % projects.length].name} →
                 </a>
@@ -138,9 +148,12 @@ export default function App() {
       <header id="hero">
         <nav className="wrap" aria-label="Main">
           <a href="#hero" className="brand" aria-label="Atharva Ingale, home">
-            <MountainSnow size={34} /> <span>AI</span>
+            <img src="/mark.svg" alt="" width="44" height="42" />
+            <span>
+              INGALE<span className="submark"> / DEV</span>
+            </span>
           </a>
-          <a href="#projects">Work</a>
+          <a href="#projects">Projects</a>
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
           <a className="outline" href="/resume.html">
@@ -155,32 +168,35 @@ export default function App() {
             <h1>
               Atharva
               <br />
-              Ingale<span>.</span>
+              Ingale
             </h1>
+            <div className="role">
+              Full-stack developer <span> / Pune, IN</span>
+            </div>
             <p>
-              Full-stack developer in Pune, India. I build web applications and
-              explore how machine learning can help explain security alerts.
+              I build tools for student teams and explore how machine learning
+              can explain suspicious activity.
             </p>
             <div className="actions">
               <a href="#projects" className="primary">
-                Explore work <ArrowDown size={19} />
+                Explore projects <ArrowDown size={19} />
               </a>
               <a className="textlink" href={PROFILE.socials.github}>
-                GitHub <ArrowUpRight size={18} />
+                <Github size={18} /> GitHub
               </a>
             </div>
           </div>
-          <Atlas />
+          <Orbit />
         </div>
       </header>
       <main>
         <Work />
         <div className="paper">
           <section id="about" className="wrap block">
-            <div className="kicker">02 / Background</div>
+            <div className="kicker">02 / Flight log</div>
             <div className="columns">
               <div>
-                <h2>About me</h2>
+                <h2>Profile</h2>
                 <p>
                   I’m studying computer science engineering at AISSMS Institute
                   of Information Technology in Pune. I’m drawn to the decisions
