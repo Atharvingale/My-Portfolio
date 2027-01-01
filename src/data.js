@@ -10,8 +10,8 @@ export const PROFILE = {
 
 export const projects = [
   {
-    id: "nexora",
-    name: "Nexora",
+    id: "peerhinge",
+    name: "PeerHinge",
     field: "Full stack",
     status: "In development",
     line: "Helping students find teammates by skill.",
@@ -19,11 +19,12 @@ export const projects = [
     story:
       "A student with an idea for an app might need someone who knows databases. I built a matching flow around the skills people can bring to a team.",
     build:
-      "For Inspira Grid, the original version, I built Express APIs behind a Next.js interface. Firebase Auth handled sign-in and Firestore stored profiles. I deployed that version on Vercel and AWS EC2 with Docker.",
+      "For the original version, I built Express APIs behind a Next.js interface. Firebase Auth handled sign-in and Firestore stored profiles. I deployed that version on Vercel and AWS EC2 with Docker.",
     result:
-      "Nexora is in private staging with a Supabase-only backend. The code and review example here describe the earlier Inspira Grid version.",
+      "PeerHinge is in private staging with a Supabase-only backend. The public source and review example here describe its earlier version.",
     tools: ["Next.js", "TypeScript", "Supabase"],
     repo: "Inspira-Grid",
+    sourceLabel: "View earlier public source",
   },
   {
     id: "guardianai",

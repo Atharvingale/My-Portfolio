@@ -190,9 +190,9 @@ function Meeting() {
 }
 const labs = {
   meetnexus: [Video, "Trace a meeting", Meeting, "main/lib/agents/pipeline.ts"],
-  nexora: [
+  peerhinge: [
     Users,
-    "Inspira Grid · Review access",
+    "PeerHinge · Review access",
     Review,
     "v9-nextjs/server/routes/applications.js",
   ],

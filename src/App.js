@@ -27,7 +27,10 @@ function Work() {
   const [filter, setFilter] = useState("All");
   useEffect(() => {
     function follow() {
-      const id = window.location.hash.slice(1);
+      const hash = window.location.hash.slice(1);
+      // Preserve existing case-study bookmarks when the product is renamed.
+      const id = hash === "nexora" ? "peerhinge" : hash;
+      if (hash !== id) window.history.replaceState(null, "", "#" + id);
       if (!projects.some((p) => p.id === id)) return;
       setFilter("All");
       const study = document.getElementById(id);
@@ -112,7 +115,7 @@ function Work() {
                 className="textlink"
                 href={PROFILE.socials.github + "/" + p.repo}
               >
-                View {p.id === "nexora" ? "Inspira Grid" : p.name} source{" "}
+                {p.sourceLabel || `View ${p.name} source`}{" "}
                 <ArrowUpRight size={18} />
               </a>
             </div>
