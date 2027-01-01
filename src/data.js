@@ -19,10 +19,10 @@ export const projects = [
     story:
       "A student with an idea for an app might need someone who knows databases. I built a matching flow around the skills people can bring to a team.",
     build:
-      "I built REST endpoints with Node.js and Express behind a Next.js interface. Firebase Auth handles sign-in, while Firestore stores the profile data used for matching.",
+      "For Inspira Grid, the original version, I built Express APIs behind a Next.js interface. Firebase Auth handled sign-in and Firestore stored profiles. I deployed that version on Vercel and AWS EC2 with Docker.",
     result:
-      "I deployed the original version, Inspira Grid, on Vercel and AWS EC2 using Docker. The renamed app is in private staging.",
-    tools: ["Next.js", "TypeScript", "Express", "Firebase", "Docker", "EC2"],
+      "Nexora is in private staging with a Supabase-only backend. The code and review example here describe the earlier Inspira Grid version.",
+    tools: ["Next.js", "TypeScript", "Supabase"],
     repo: "Inspira-Grid",
   },
   {
@@ -56,6 +56,31 @@ export const projects = [
       "I demonstrated the credit management workflow with live data for the Smart India Hackathon project.",
     tools: ["React", "Node.js", "Supabase", "RBAC"],
     repo: "Carbon-Credits",
+  },
+  {
+    id: "meetnexus",
+    name: "MeetNexus",
+    field: "Video conferencing",
+    status: "Prototype",
+    line: "Turning a meeting recording into a transcript and summary.",
+    question: "What happens after the call ends?",
+    story:
+      "You missed a meeting and need the decisions, but the only thing you have is a recording. MeetNexus connects the call to a workflow for reviewing it later.",
+    build:
+      "The Next.js app uses Clerk for identity and Stream for video calls. Supabase stores meeting records. With the optional local FastAPI service configured, faster-whisper can turn recorded audio into timed transcript segments.",
+    result:
+      "This is a configurable prototype. Summaries need a configured model and a transcript. The pipeline stops on a failed step so dependent tasks don’t run with missing input.",
+    tools: [
+      "Next.js",
+      "TypeScript",
+      "Clerk",
+      "Stream",
+      "Supabase",
+      "Python",
+      "FastAPI",
+      "faster-whisper",
+    ],
+    repo: "MeetNexus",
   },
 ];
 export const skills = [

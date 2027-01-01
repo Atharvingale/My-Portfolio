@@ -1,5 +1,6 @@
 import { projects } from "../data";
-import { ArrowUpRight } from "lucide-react";
+import { memo, useState } from "react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 // Perspective ridgelines, drawn back to front. Each silhouette masks the one behind it.
 const peak = (x, center, spread) => Math.exp(-(((x - center) / spread) ** 2));
@@ -24,58 +25,100 @@ const ridges = Array.from({ length: 67 }, (_, i) => {
   return d + "V540H0Z";
 });
 
-export default function Atlas() {
+const Landscape = memo(function Landscape() {
   return (
-    <figure className="atlas">
-      <div className="terrain">
-        <svg viewBox="0 0 640 500" aria-hidden="true">
-          <defs>
-            <pattern
-              id="survey"
-              width="64"
-              height="64"
-              patternUnits="userSpaceOnUse"
-            >
-              <path d="M64 0H0V64" stroke="#96baad" opacity=".22" fill="none" />
-            </pattern>
-            <linearGradient id="sun" x2="0" y2="1">
-              <stop stopColor="#ffcf8a" />
-              <stop offset="1" stopColor="#ff784c" />
-            </linearGradient>
-          </defs>
-          <rect width="640" height="500" fill="url(#survey)" />
-          <circle cx="273" cy="151" r="100" fill="url(#sun)" />
-          <circle
-            cx="273"
-            cy="151"
-            r="114"
-            stroke="#ffbb77"
-            strokeDasharray="1 5"
-            fill="none"
-          />
-          {ridges.map((d, i) => (
-            <path
-              key={i}
-              d={d}
-              fill="#102e2b"
-              stroke={i % 6 === 0 ? "#c2e4c9" : "#70aea1"}
-              strokeWidth={i % 6 === 0 ? 1.55 : 0.95}
-            />
-          ))}
-          <path
-            d="M98 248Q240 220 405 86Q610 127 516 315"
-            fill="none"
-            stroke="#ffe1ab"
-            strokeWidth="2"
-            strokeDasharray="4 6"
-          />
-        </svg>
+    <svg viewBox="0 0 640 500" aria-hidden="true">
+      <defs>
+        <pattern
+          id="survey"
+          width="64"
+          height="64"
+          patternUnits="userSpaceOnUse"
+        >
+          <path d="M64 0H0V64" stroke="#96baad" opacity=".22" fill="none" />
+        </pattern>
+        <linearGradient id="sun" x2="0" y2="1">
+          <stop stopColor="#ffcf8a" />
+          <stop offset="1" stopColor="#ff784c" />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="500" fill="url(#survey)" />
+      <g fill="#ffdaaa">
+        {[
+          [52, 125],
+          [113, 58],
+          [466, 42],
+          [521, 192],
+          [561, 123],
+          [444, 151],
+          [158, 107],
+          [343, 30],
+          [87, 170],
+        ].map(([x, y]) => (
+          <path key={x} d={`M${x} ${y - 5}l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z`} />
+        ))}
+      </g>
+      <circle cx="273" cy="151" r="100" fill="url(#sun)" />
+      <circle
+        cx="273"
+        cy="151"
+        r="114"
+        stroke="#ffbb77"
+        strokeDasharray="1 5"
+        fill="none"
+      />
+      {ridges.map((d, i) => (
+        <path
+          key={i}
+          d={d}
+          fill="#102e2b"
+          stroke={i % 6 === 0 ? "#c2e4c9" : "#70aea1"}
+          strokeWidth={i % 6 === 0 ? 1.55 : 0.95}
+        />
+      ))}
+      <path
+        className="route"
+        d="M98 248Q240 220 405 86Q610 127 490 310Q412 419 190 385"
+        fill="none"
+        stroke="#ffe1ab"
+        strokeWidth="2"
+        strokeDasharray="4 6"
+      />
+    </svg>
+  );
+});
+
+export default function Atlas() {
+  const [index, select] = useState(0);
+  const current = projects[index];
+  const move = (step) =>
+    select((i) => (i + step + projects.length) % projects.length);
+  return (
+    <figure className="atlas" id="map" aria-label="Interactive project map">
+      <div className="terrain" data-active={index}>
+        <Landscape />
         {projects.map((p, i) => (
           <a
-            className={"pin pin" + i}
             key={p.id}
+            className={"pin pin" + i}
             href={"#" + p.id}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") select(i);
+            }}
+            onFocus={() => select(i)}
+            onClick={() => select(i)}
             aria-label={"Read " + p.name + " case study"}
+            aria-current={index === i ? "true" : undefined}
+            onKeyDown={(e) => {
+              if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+              e.preventDefault();
+              const next =
+                (i + (e.key === "ArrowLeft" ? -1 : 1) + projects.length) %
+                projects.length;
+              e.currentTarget.parentElement
+                .querySelectorAll(".pin")
+                [next].focus();
+            }}
           >
             <span>0{i + 1}</span>
             {p.name}
@@ -83,8 +126,29 @@ export default function Atlas() {
           </a>
         ))}
       </div>
-      <figcaption>
-        Project map <span>Select a marker to explore</span>
+      <figcaption className="navigator">
+        <div className="controls">
+          <button onClick={() => move(-1)} aria-label="Previous project">
+            <ChevronLeft size={20} />
+          </button>
+          <button onClick={() => move(1)} aria-label="Next project">
+            <ChevronRight size={20} />
+          </button>
+        </div>
+        <a
+          href={"#" + current.id}
+          className="preview"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <div key={current.id}>
+            <span>
+              0{index + 1} / 0{projects.length} · {current.name}
+            </span>
+            <strong>{current.question}</strong>
+          </div>
+          <ArrowUpRight size={22} />
+        </a>
       </figcaption>
     </figure>
   );

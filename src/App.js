@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -7,20 +7,29 @@ import {
   ArrowUp,
   MountainSnow,
 } from "lucide-react";
+import Lab from "./components/Lab";
 import Atlas from "./components/Atlas";
 import Contact from "./components/Contact";
 import Activity from "./components/Activity";
 import { PROFILE, projects, skills } from "./data";
 
+const filters = ["All", "Next.js", "Python", "Supabase"];
+function matches(project, filter) {
+  return filter === "All" || project.tools.includes(filter);
+}
 function Work() {
+  const [filter, setFilter] = useState("All");
   useEffect(() => {
     function follow() {
       const id = window.location.hash.slice(1);
       if (!projects.some((p) => p.id === id)) return;
+      setFilter("All");
       const study = document.getElementById(id);
       study.open = true;
-      study.querySelector("summary").focus({ preventScroll: true });
-      study.scrollIntoView();
+      requestAnimationFrame(() => {
+        study.querySelector("summary").focus({ preventScroll: true });
+        study.scrollIntoView();
+      });
     }
     follow();
     window.addEventListener("hashchange", follow);
@@ -31,12 +40,40 @@ function Work() {
       <div className="kicker">01 / Project index</div>
       <div className="heading">
         <h2>Selected work</h2>
-        <span>Open a project for the technical story.</span>
+        <span>Open a project and try its logic.</span>
+      </div>
+      <div
+        className="filters"
+        role="group"
+        aria-label="Filter projects by technology"
+      >
+        {filters.map((f) => (
+          <button
+            key={f}
+            aria-pressed={filter === f}
+            onClick={() => {
+              setFilter(f);
+              if (
+                projects.some(
+                  (p) => "#" + p.id === window.location.hash && !matches(p, f),
+                )
+              )
+                window.history.replaceState(null, "", "#projects");
+            }}
+          >
+            {f}
+          </button>
+        ))}
+        <span role="status">
+          {projects.filter((p) => matches(p, filter)).length} of{" "}
+          {projects.length} projects
+        </span>
       </div>
       {projects.map((p, i) => (
         <details
           key={p.id}
           id={p.id}
+          hidden={!matches(p, filter)}
           onToggle={(e) => {
             if (!e.currentTarget.open && window.location.hash === "#" + p.id)
               window.history.replaceState(null, "", "#projects");
@@ -59,11 +96,13 @@ function Work() {
             <div>
               <h3>{p.question}</h3>
               <p>{p.story}</p>
+              <Lab project={p} />
               <a
                 className="textlink"
                 href={PROFILE.socials.github + "/" + p.repo}
               >
-                View {p.name} source <ArrowUpRight size={18} />
+                View {p.id === "nexora" ? "Inspira Grid" : p.name} source{" "}
+                <ArrowUpRight size={18} />
               </a>
             </div>
             <div>
@@ -76,6 +115,12 @@ function Work() {
                   <li key={t}>{t}</li>
                 ))}
               </ul>
+              <div className="continue">
+                <a href="#map">Back to map</a>
+                <a href={"#" + projects[(i + 1) % projects.length].id}>
+                  Next: {projects[(i + 1) % projects.length].name} →
+                </a>
+              </div>
             </div>
           </div>
         </details>
