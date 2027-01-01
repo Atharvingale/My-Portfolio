@@ -1,319 +1,274 @@
-import React from "react";
-import Activity from "./components/Activity";
-import { motion, useReducedMotion } from "framer-motion";
-import { Github, Linkedin, Code2, FileText, ArrowDown, MapPin, GraduationCap, Radar } from "lucide-react";
-import Starfield from "./components/Starfield";
-import Terminal from "./components/Terminal";
-import Orb from "./components/Orb";
-import Nav from "./components/Nav";
-import Contact from "./components/Contact";
+import { useEffect, useState } from "react";
 import {
-  PROFILE,
-  SKILLS,
-  PROJECTS,
-  EXPERIENCE,
-  EDUCATION,
-  PUBLICATIONS,
-  ACHIEVEMENTS,
-} from "./data";
+  ArrowDown,
+  ArrowUpRight,
+  Plus,
+  Download,
+  ArrowUp,
+  Network,
+  ScanEye,
+  Leaf,
+  Video,
+  Github,
+} from "lucide-react";
+import Lab from "./components/Lab";
+import Orbit from "./components/Orbit";
+import Contact from "./components/Contact";
+import Activity from "./components/Activity";
+import { PROFILE, projects, skills } from "./data";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.2, 0.6, 0.2, 1] } },
-};
-
-const Section = ({ id, label, title, sub, children, testid }) => (
-  <section tabIndex={-1} id={id} className="section" data-testid={testid || `section-${id}`}>
-    <div className="container-wide">
-      <motion.div
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.15 }}
-        variants={fadeUp}
-      >
-        <div className="section-label">{label}</div>
-        <h2 className="section-title">{title}</h2>
-        {sub && <p className="section-sub">{sub}</p>}
-      </motion.div>
-      <motion.div
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.1 }}
-        variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.1 } } }}
-      >
-        {children}
-      </motion.div>
-    </div>
-  </section>
-);
-
-function App() {
-  const reduced = useReducedMotion();
+const glyphs = [Network, ScanEye, Leaf, Video];
+const filters = ["All", "Next.js", "Python", "Supabase"];
+function matches(project, filter) {
+  return filter === "All" || project.tools.includes(filter);
+}
+function Work() {
+  const [filter, setFilter] = useState("All");
+  useEffect(() => {
+    function follow() {
+      const id = window.location.hash.slice(1);
+      if (!projects.some((p) => p.id === id)) return;
+      setFilter("All");
+      const study = document.getElementById(id);
+      study.open = true;
+      requestAnimationFrame(() => {
+        study.querySelector("summary").focus({ preventScroll: true });
+        study.scrollIntoView();
+      });
+    }
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
   return (
-    <div className="shell grain scanlines" data-testid="app-shell">
-      {!reduced && <Starfield />}
-      <a className="skip" href="#about">Skip to profile</a>
-      <Nav />
-
-      {/* HERO */}
-      <header tabIndex={-1} id="hero" className="section" style={{ paddingTop: 40 }} data-testid="section-hero">
-        <div className="container-wide hero">
-          <div className="hero-content">
-            <motion.div
-              className="hero-tag"
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-              data-testid="hero-status-tag"
-            >
-              <span className="dot" /> UPLINK ESTABLISHED · SIGNAL 100%
-            </motion.div>
-
-            <Terminal />
-
-            <motion.h1
-              className="hero-title glitch"
-              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.9 }}
-              data-testid="hero-name"
-            >
-              ATHARVA<br />
-              <span className="accent">INGALE.</span>
-            </motion.h1>
-
-            <motion.div
-              className="hero-role"
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}
-              data-testid="hero-role"
-            >
-              FULL-STACK DEV<span className="split">◇</span>CLOUD SECURITY
-            </motion.div>
-
-            <motion.div
-              className="hero-meta"
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}
-            >
-              <span><MapPin size={14} /> {PROFILE.location} · {PROFILE.coordinates}</span>
-              <span><Radar size={14} /> Available for Internships</span>
-              <span><GraduationCap size={16} /> CSE · CLASS OF 2027</span>
-            </motion.div>
-
-            <motion.div
-              className="hero-cta"
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15 }}
-            >
-              <a href={PROFILE.resumeUrl} target="_blank" rel="noreferrer" className="btn solid" data-testid="hero-resume-btn">
-                <FileText size={14} /> View Resume
-              </a>
-              <button
-                className="btn"
-                onClick={() => document.getElementById("projects").scrollIntoView({ behavior: "auto" })}
-                data-testid="hero-projects-btn"
-              >
-                <ArrowDown size={14} /> View Projects
-              </button>
-              <a href={PROFILE.socials.github} target="_blank" rel="noreferrer" className="btn magenta" data-testid="hero-github-btn">
-                <Github size={14} /> GitHub
-              </a>
-            </motion.div>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.4, duration: 1 }}
+    <section id="projects" className="wrap block">
+      <div className="kicker">01 / Mission archive</div>
+      <div className="heading">
+        <h2>Projects</h2>
+        <span>Select a mission to try an interactive example.</span>
+      </div>
+      <div
+        className="filters"
+        role="group"
+        aria-label="Filter projects by technology"
+      >
+        {filters.map((f) => (
+          <button
+            key={f}
+            aria-pressed={filter === f}
+            onClick={() => {
+              setFilter(f);
+              if (
+                projects.some(
+                  (p) => "#" + p.id === window.location.hash && !matches(p, f),
+                )
+              )
+                window.history.replaceState(null, "", "#projects");
+            }}
           >
-            <Orb />
-          </motion.div>
-        </div>
-      </header>
-
-      {/* ABOUT */}
-      <Section
-        id="about"
-        label="// 01_SYS.ABOUT"
-        title="ORIGIN LOG"
-        sub="Who's behind the console — a CSE student graduating in 2027."
-      >
-        <div className="about-grid">
-          <p className="about-copy" data-testid="about-copy">
-            <span className="drop">{PROFILE.summary[0]}</span>{PROFILE.summary.slice(1)}
-            <br /><br />
-            I like working on what happens behind the interface, from matching teammates
-            by skill to explaining why a login looks unusual. At Reckon 6.0, I led
-            a three-person team through a 24-hour build.
-          </p>
-
-          <div>
-            <div className="stat-block" data-testid="about-stats">
-              <div className="stat"><div className="k">150+</div><div className="v">DSA Solved</div></div>
-              <div className="stat"><div className="k">2</div><div className="v">Full-stack projects</div></div>
-              <div className="stat"><div className="k">{EDUCATION.cgpa.split(" ")[0]}</div><div className="v">CGPA</div></div>
-              <div className="stat"><div className="k">Top 100</div><div className="v">Reckon 6.0 / 1000+</div></div>
+            {f}
+          </button>
+        ))}
+        <span role="status">
+          {projects.filter((p) => matches(p, filter)).length} of{" "}
+          {projects.length} projects
+        </span>
+      </div>
+      {projects.map((p, i) => (
+        <details
+          key={p.id}
+          id={p.id}
+          hidden={!matches(p, filter)}
+          onToggle={(e) => {
+            if (!e.currentTarget.open && window.location.hash === "#" + p.id)
+              window.history.replaceState(null, "", "#projects");
+          }}
+        >
+          <summary>
+            <span className="num">
+              {glyphs.map((Glyph, n) =>
+                i === n ? <Glyph key={n} size={26} /> : null,
+              )}{" "}
+              0{i + 1}
+            </span>
+            <span className="name">{p.name}</span>
+            <span className="deck">
+              {p.line}
+              <small>
+                {p.field} · {p.status}
+              </small>
+            </span>
+            <span className="expand">
+              <Plus />
+            </span>
+          </summary>
+          <div className="case">
+            <div>
+              <h3>{p.question}</h3>
+              <p>{p.story}</p>
+              <Lab project={p} />
+              <a
+                className="textlink"
+                href={PROFILE.socials.github + "/" + p.repo}
+              >
+                View {p.id === "nexora" ? "Inspira Grid" : p.name} source{" "}
+                <ArrowUpRight size={18} />
+              </a>
             </div>
-            <div style={{ marginTop: 22 }}>
-              <div className="hud-line"><span>◇ ROLE</span><span>{PROFILE.role}</span></div>
-              <div className="hud-line"><span>◇ FOCUS</span><span>{PROFILE.subrole}</span></div>
-              <div className="hud-line"><span>◇ ORIGIN</span><span>{PROFILE.location}</span></div>
-              <div className="hud-line"><span>◇ CERT</span><span>Google Cybersecurity</span></div>
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      {/* SKILLS */}
-      <Section
-        id="skills"
-        label="// 02_SKILL_MATRIX"
-        title="ARSENAL"
-        sub="Categorized loadout — languages, frameworks, and cloud primitives currently equipped."
-      >
-        <div className="skills-grid" data-testid="skills-grid">
-          {SKILLS.map((s, idx) => (
-            <div className="skill-card" key={s.id} data-testid={`skill-card-${s.id}`}>
-              <div className="id">SEC_0{idx + 1}</div>
-              <div className="h">{s.label}</div>
-              <div className="chips">
-                {s.items.map((it) => (
-                  <span className="chip" key={it}>{it}</span>
+            <div>
+              <h4>How I built it</h4>
+              <p>{p.build}</p>
+              <h4>Where it stands</h4>
+              <p>{p.result}</p>
+              <ul>
+                {p.tools.map((t) => (
+                  <li key={t}>{t}</li>
                 ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* PROJECTS */}
-      <Section
-        id="projects"
-        label="// 03_MISSION_LOG"
-        title="PROJECT SYSTEMS"
-        sub="Student collaboration, carbon credits and security analytics."
-      >
-        <div className="projects-grid" data-testid="projects-grid">
-          {PROJECTS.map((p) => (
-            <article className="project-card" key={p.id} data-testid={`project-card-${p.id}`}>
-              <div className="project-top">
-                <div className="project-code">{p.codename} · {p.date}</div>
-                <div className="project-status"><span className="dot" /> {p.status}</div>
-              </div>
-              <h3 className="project-name">{p.name}</h3>
-              <div className="project-tag">{p.tagline}</div>
-              <ul className="project-list">
-                {p.highlights.map((h, i) => <li key={i}>{h}</li>)}
               </ul>
-              <div className="project-tech">
-                {p.tech.map((t) => <span className="chip" key={t}>{t}</span>)}
-              </div>
-              <div className="project-actions">
-                {p.liveUrl && (
-                  <a href={p.liveUrl} target="_blank" rel="noreferrer" className="btn solid" data-testid={`project-live-${p.id}`}>
-                    ↗ Live Deploy
-                  </a>
-                )}
-                {p.repoUrl && (
-                  <a href={p.repoUrl} target="_blank" rel="noreferrer" className="btn" data-testid={`project-repo-${p.id}`}>
-                    <Github size={14} /> Repository
-                  </a>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-        <Activity />
-      </Section>
-
-      {/* EXPERIENCE */}
-      <Section
-        id="experience"
-        label="// 04_OPS_HISTORY"
-        title="FIELD OPERATIONS"
-        sub="High-intensity engagements & leadership deployments."
-      >
-        <div className="timeline" data-testid="experience-timeline">
-          {EXPERIENCE.map((e) => (
-            <div className="timeline-item" key={e.id} data-testid={`experience-item-${e.id}`}>
-              <div className="tl-date">{e.date}</div>
-              <div className="tl-role">{e.role}</div>
-              <div className="tl-org">{e.org}</div>
-              <ul className="tl-list">
-                {e.highlights.map((h, i) => <li key={i}>{h}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* EDUCATION + PUBLICATIONS */}
-      <Section
-        id="education"
-        label="// 05_KNOWLEDGE_CORE"
-        title="EDUCATION · PUBLICATIONS"
-        sub="Academic uplink and research signal."
-      >
-        <div className="hud-grid">
-          <div className="hud-card" data-testid="education-card">
-            <div className="cap">◇ DEGREE_MODULE</div>
-            <h4>{EDUCATION.degree}</h4>
-            <div className="meta">{EDUCATION.institution} · {EDUCATION.window}</div>
-            <div className="hud-line"><span>CGPA</span><span>{EDUCATION.cgpa}</span></div>
-            <div className="hud-line"><span>COURSEWORK</span><span>{EDUCATION.coursework.join(" · ")}</span></div>
-            <div className="hud-line"><span>STATUS</span><span style={{ color: "var(--green)" }}>IN-ORBIT</span></div>
-          </div>
-
-          <div className="hud-card" data-testid="publications-card">
-            <div className="cap">◇ SIGNAL_ARCHIVE</div>
-            <h4>Publications</h4>
-            <div className="meta">Research in driver safety.</div>
-            {PUBLICATIONS.map((p, i) => (
-              <div className="pub" key={i} data-testid={`publication-${i}`}>
-                <div className="t">"{p.title}"</div>
-                <div className="v">{p.venue} · {p.date}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Section>
-
-      {/* ACHIEVEMENTS */}
-      <Section
-        id="achievements"
-        label="// 06_COMMENDATIONS"
-        title="ACHIEVEMENTS"
-        sub="Recognitions accumulated across the mission timeline."
-      >
-        <div className="achievements" data-testid="achievements-grid">
-          {ACHIEVEMENTS.map((a, i) => (
-            <div className="ach-card" key={i} data-testid={`achievement-${i}`}>
-              <div className="icon">◈</div>
-              <div>
-                <h5>{a.title}</h5>
-                <p>{a.detail}</p>
+              <div className="continue">
+                <a href="#map">Back to orbit</a>
+                <a href={"#" + projects[(i + 1) % projects.length].id}>
+                  Next: {projects[(i + 1) % projects.length].name} →
+                </a>
               </div>
             </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* CONTACT */}
-      <Contact />
-
-      {/* FOOTER */}
-      <footer className="footer" data-testid="site-footer">
-        <div className="container-wide footer-inner">
-          <div>
-            <div style={{ color: "var(--cyan)", fontSize: 12, letterSpacing: "0.28em" }}>
-              {"// END_OF_TRANSMISSION"}
-            </div>
-            <div style={{ marginTop: 6 }}>
-              © {new Date().getFullYear()} ATHARVA INGALE · Compiled with React, Firebase & caffeine.
-            </div>
           </div>
-          <div className="social">
-            <a href={PROFILE.socials.github} target="_blank" rel="noreferrer" aria-label="github" data-testid="footer-github"><Github size={16} /></a>
-            <a href={PROFILE.socials.linkedin} target="_blank" rel="noreferrer" aria-label="linkedin" data-testid="footer-linkedin"><Linkedin size={16} /></a>
-            <a href={PROFILE.socials.leetcode} target="_blank" rel="noreferrer" aria-label="leetcode" data-testid="footer-leetcode"><Code2 size={16} /></a>
-            <a href="#contact" aria-label="Contact form"><Radar size={16} /></a>
-          </div>
-        </div>
-      </footer>
-    </div>
+        </details>
+      ))}
+    </section>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <>
+      <a className="skip" href="#projects">
+        Skip to work
+      </a>
+      <header id="hero">
+        <nav className="wrap" aria-label="Main">
+          <a href="#hero" className="brand" aria-label="Atharva Ingale, home">
+            <img src="/mark.svg" alt="" width="44" height="42" />
+            <span>
+              INGALE<span className="submark"> / DEV</span>
+            </span>
+          </a>
+          <a href="#projects">Projects</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+          <a className="outline" href="/resume.html">
+            Résumé <ArrowUpRight size={17} />
+          </a>
+        </nav>
+        <div className="wrap hero">
+          <div>
+            <div className="kicker">
+              <i /> Open to internships & graduate roles
+            </div>
+            <h1>
+              Atharva
+              <br />
+              Ingale
+            </h1>
+            <div className="role">
+              Full-stack developer <span> / Pune, IN</span>
+            </div>
+            <p>
+              I build tools for student teams and explore how machine learning
+              can explain suspicious activity.
+            </p>
+            <div className="actions">
+              <a href="#projects" className="primary">
+                Explore projects <ArrowDown size={19} />
+              </a>
+              <a className="textlink" href={PROFILE.socials.github}>
+                <Github size={18} /> GitHub
+              </a>
+            </div>
+          </div>
+          <Orbit />
+        </div>
+      </header>
+      <main>
+        <Work />
+        <div className="paper">
+          <section id="about" className="wrap block">
+            <div className="kicker">02 / Flight log</div>
+            <div className="columns">
+              <div>
+                <h2>Profile</h2>
+                <p>
+                  I’m studying computer science engineering at AISSMS Institute
+                  of Information Technology in Pune. I’m drawn to the decisions
+                  behind the interface, like how to match a student to a team or
+                  decide who can edit a carbon record.
+                </p>
+                <p>
+                  I’m looking for software engineering work in Pune or remote
+                  across India.
+                </p>
+                <div className="actions">
+                  <a className="primary" href="/Atharva-Ingale.pdf" download>
+                    Download résumé <Download size={18} />
+                  </a>
+                  <a className="textlink" href="/resume.html">
+                    Read online
+                  </a>
+                </div>
+              </div>
+              <div className="timeline">
+                <h4 id="education">2023 – 2027 · Expected graduation</h4>
+                <h3>B.Tech, Computer Science Engineering</h3>
+                <p>
+                  CGPA 7.98/10 · Data structures, operating systems, DBMS and
+                  computer networks.
+                </p>
+                <h4 id="experience">March 2025 · Reckon 6.0, JIET Jodhpur</h4>
+                <h3>Hackathon team lead</h3>
+                <p>
+                  I led a three-person team through a 24-hour build. Our mock
+                  exam and study portal placed in the top 100 of over 1,000
+                  teams.
+                </p>
+                <h4>April 2026 · TQCEBT</h4>
+                <p>
+                  Research: A Unified Edge-AI and IoT Framework for Driver
+                  Monitoring and Accident Risk Prediction.
+                </p>
+              </div>
+            </div>
+            <div className="columns lower">
+              <div id="skills">
+                <h3>Skills & training</h3>
+                <dl>
+                  {skills.map(([term, list]) => (
+                    <div key={term}>
+                      <dt>{term}</dt>
+                      <dd>{list}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p>
+                  Google Cybersecurity Professional Certificate ·{" "}
+                  <a href={PROFILE.socials.leetcode}>
+                    150+ LeetCode problems in C++
+                  </a>
+                </p>
+              </div>
+              <Activity />
+            </div>
+          </section>
+        </div>
+        <Contact />
+      </main>
+      <footer>
+        <div className="wrap">
+          Atharva Ingale · Pune, India
+          <a href="#hero">
+            Back to top <ArrowUp size={16} />
+          </a>
+        </div>
+      </footer>
+    </>
+  );
+}
