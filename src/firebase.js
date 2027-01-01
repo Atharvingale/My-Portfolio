@@ -1,5 +1,10 @@
 import { initializeApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+import {
+  getFirestore,
+  addDoc,
+  collection,
+  serverTimestamp,
+} from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
@@ -10,19 +15,10 @@ const firebaseConfig = {
   appId: process.env.REACT_APP_FIREBASE_APP_ID,
 };
 
-export const firebaseEnabled = Boolean(
-  firebaseConfig.apiKey && firebaseConfig.projectId
-);
-
-let db = null;
-if (firebaseEnabled) {
-  try {
-    const app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-  } catch (e) {
-    // Firebase init failed; contact form will fallback to backend
-    console.warn("Firebase init failed, falling back to backend storage");
-  }
+const db = getFirestore(initializeApp(firebaseConfig));
+export function send(message) {
+  return addDoc(collection(db, "contact_messages"), {
+    ...message,
+    created_at: serverTimestamp(),
+  });
 }
-
-export { db };

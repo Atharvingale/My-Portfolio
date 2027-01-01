@@ -3,16 +3,19 @@ import { PROFILE } from "../data";
 
 // Public events verified against the endpoint below. Never include private events.
 const snapshot = {
-  time: Date.parse("2026-12-28T07:09:40Z"),
+  time: Date.parse("2027-01-01T08:22:10Z"),
   rows: [
     {
       name: "Opened PR · Atharvingale/My-Portfolio",
-      date: "2026-12-28T07:08:10Z",
+      date: "2026-12-28T07:25:21Z",
     },
-    { name: "Pushed · Atharvingale/MeetNexus", date: "2026-11-27T18:51:26Z" },
+    {
+      name: "Pushed · Atharvingale/My-Portfolio",
+      date: "2026-12-28T07:14:14Z",
+    },
   ],
 };
-const key = "public-activity-v2";
+const key = "public-activity-v3";
 function cached() {
   try {
     const value = JSON.parse(localStorage.getItem(key));
@@ -73,10 +76,10 @@ export default function Activity() {
   }, [data]);
   const visible = data || (failed ? snapshot : null);
   return (
-    <section className="activity hud-card">
-      <h3 className="cap">◇ GITHUB // PUBLIC ACTIVITY</h3>
+    <section className="activity">
+      <h3>Public GitHub activity</h3>
       <p role="status">
-        {failed ? "Feed unavailable. " : ""}
+        {failed ? "Live feed unavailable. " : ""}
         {data
           ? (failed ? "Cached " : "Checked ") +
             new Date(data.time).toLocaleString()
@@ -85,7 +88,7 @@ export default function Activity() {
             : "Checking GitHub…"}
       </p>
       {visible?.rows.map(({ name, date }, i) => (
-        <div className="hud-line" key={i}>
+        <div className="event" key={i}>
           {name}
           <time dateTime={date}>{new Date(date).toLocaleString()}</time>
         </div>
