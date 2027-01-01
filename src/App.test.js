@@ -32,7 +32,7 @@ test.each(["#peerhinge", "#nexora"])("opens PeerHinge through %s and retains wor
   act(() => root.render(<App />));
   const study = host.querySelector("#peerhinge");
   expect(window.location.hash).toBe("#peerhinge");
-  expect(study.open).toBe(true);
+  expect(study.querySelector("details").open).toBe(true);
   expect(study.textContent).toContain("PeerHinge");
   expect(study.textContent).not.toMatch(/Nexora|Inspira Grid/);
   expect(host.querySelector('[aria-label="Read PeerHinge case study"]').getAttribute("href")).toBe("#peerhinge");

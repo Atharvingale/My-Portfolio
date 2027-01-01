@@ -220,7 +220,7 @@ export default function Lab({ project }) {
       </div>
       <Demo />
       <div className="meta">
-        Illustration
+        Simulation
         <a href={PROFILE.socials.github + "/" + project.repo + "/blob/" + path}>
           See logic <ArrowUpRight size={15} />
         </a>
