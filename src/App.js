@@ -10,6 +10,7 @@ import {
   Leaf,
   Video,
   Github,
+  Linkedin,
 } from "lucide-react";
 import Lab from "./components/Lab";
 import Orbit from "./components/Orbit";
@@ -156,7 +157,12 @@ export default function App() {
           <a href="#projects">Projects</a>
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
-          <a className="outline" href="/resume.html">
+          <a
+            className="outline"
+            href="https://drive.google.com/file/d/1ouKnDKWBbM7-ZJWx1aQWk-A7AJru1ah1/view?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Résumé <ArrowUpRight size={17} />
           </a>
         </nav>
@@ -181,9 +187,17 @@ export default function App() {
               <a href="#projects" className="primary">
                 Explore projects <ArrowDown size={19} />
               </a>
-              <a className="textlink" href={PROFILE.socials.github}>
-                <Github size={18} /> GitHub
+            </div>
+            <div className="profile-links" role="group" aria-label="Social profiles">
+              <a href={PROFILE.socials.github}>
+                <Github size={17} aria-hidden="true" /> GitHub
               </a>
+              <a href={PROFILE.socials.linkedin}>
+                <Linkedin size={17} aria-hidden="true" /> LinkedIn
+              </a>
+              <a href={PROFILE.socials.leetcode}>LeetCode</a>
+              <a href={PROFILE.socials.youtube}>YouTube</a>
+              <a href={PROFILE.socials.x} aria-label="X (Twitter)">X</a>
             </div>
           </div>
           <Orbit />
