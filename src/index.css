@@ -772,3 +772,27 @@ input[type="range"] {
     padding: 6px 10px;
   }
 }
+.pipeline.failed button:nth-child(n + 3) {
+  border-style: dashed;
+  border-color: var(--signal);
+}
+.pipeline.failed button:nth-child(3)::after {
+  content: "Failed";
+}
+.pipeline.failed button:nth-child(4)::after {
+  content: "Skipped";
+}
+@media (min-width: 801px) {
+  .loom svg {
+    max-width: max(360px, 64vh);
+    margin: auto;
+  }
+}
+@media (max-width: 380px) {
+  .brand {
+    font-size: 14px;
+  }
+  .hero {
+    padding-top: 28px;
+  }
+}

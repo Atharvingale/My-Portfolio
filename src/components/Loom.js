@@ -67,7 +67,9 @@ export default function Loom() {
       <div aria-live="polite">
         <a
           href={"#" + project.id}
-          aria-label={"Read " + project.name + " case study"}
+          aria-label={
+            prompts[mode] + " ↓ · Read " + project.name + " case study"
+          }
         >
           {prompts[mode]} ↓
         </a>
