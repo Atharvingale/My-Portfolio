@@ -164,9 +164,10 @@ const stages = [
 ];
 function Meeting() {
   const [stage, choose] = useState(0);
+  const [failed, setFailed] = useState(false);
   return (
     <>
-      <div className="pipeline">
+      <div className={failed ? "pipeline failed" : "pipeline"}>
         {stages.map(([Icon, title], i) => (
           <button
             key={title}
@@ -178,7 +179,24 @@ function Meeting() {
           </button>
         ))}
       </div>
-      <output key={stage}>{stages[stage][2]}</output>
+      <label className="switch">
+        <input
+          type="checkbox"
+          checked={failed}
+          onChange={(e) => {
+            setFailed(e.target.checked);
+            choose(3);
+          }}
+        />
+        Simulate a failed transcription
+      </label>
+      <output>
+        {failed && stage >= 2
+          ? stage === 2
+            ? "Transcription failed. No timed segments were saved in this example."
+            : "Summary skipped. Without a transcript there is no text to send to the model."
+          : stages[stage][2]}
+      </output>
       <a
         className="stepcode"
         href={PROFILE.socials.github + "/MeetNexus/blob/" + stages[stage][3]}
@@ -220,7 +238,7 @@ export default function Lab({ project }) {
       </div>
       <Demo />
       <div className="meta">
-        Illustration
+        Local simulation
         <a href={PROFILE.socials.github + "/" + project.repo + "/blob/" + path}>
           See logic <ArrowUpRight size={15} />
         </a>
