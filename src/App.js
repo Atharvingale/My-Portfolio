@@ -17,6 +17,10 @@ import Contact from "./components/Contact";
 import Activity from "./components/Activity";
 import { PROFILE, projects, skills } from "./data";
 
+const resumeId = "1ouKnDKWBbM7-ZJWx1aQWk-A7AJru1ah1";
+const resumeView = `https://drive.google.com/file/d/${resumeId}/view?usp=sharing`;
+const resumeDownload = `https://drive.google.com/uc?export=download&id=${resumeId}`;
+
 const glyphs = [Network, ScanEye, Leaf, Video];
 const filters = ["All", "Next.js", "Python", "Supabase"];
 function matches(project, filter) {
@@ -151,7 +155,7 @@ export default function App() {
           <a href="#contact">Contact</a>
           <a
             className="outline"
-            href="https://drive.google.com/file/d/1ouKnDKWBbM7-ZJWx1aQWk-A7AJru1ah1/view?usp=sharing"
+            href={resumeView}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -220,10 +224,10 @@ export default function App() {
                   across India.
                 </p>
                 <div className="actions">
-                  <a className="primary" href="/Atharva-Ingale.pdf" download>
+                  <a className="primary" href={resumeDownload}>
                     Download résumé <Download size={18} />
                   </a>
-                  <a className="textlink" href="/resume.html">
+                  <a className="textlink" href={resumeView}>
                     Read online
                   </a>
                 </div>
