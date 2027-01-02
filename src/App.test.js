@@ -85,3 +85,14 @@ test("project selector routes to the corresponding simulation", () => {
     "configured model",
   );
 });
+
+test("résumé previews and download use the same Drive file", () => {
+  act(() => root.render(<App />));
+  const id = "1ouKnDKWBbM7-ZJWx1aQWk-A7AJru1ah1";
+  const viewer = `https://drive.google.com/file/d/${id}/view?usp=sharing`;
+  expect(host.querySelector("nav .outline").href).toBe(viewer);
+  expect(host.querySelector("#about .actions .textlink").href).toBe(viewer);
+  expect(host.querySelector("#about .actions .primary").href).toBe(
+    `https://drive.google.com/uc?export=download&id=${id}`,
+  );
+});
